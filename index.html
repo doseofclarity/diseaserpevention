@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Well Clients: Disease Prevention | Toddler to Adolescent | MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #bfdbfe;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #1e40af; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { well: { light: '#dbeafe', DEFAULT: '#1e40af', dark: '#1e3a8a' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-well-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-heartbeat mr-2"></i> Well Clients
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-well-dark to-well text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-regular fa-hand-peace mr-2"></i> Well Clients</h1>
+            <p class="text-sm text-indigo-200 mt-1 font-medium">Disease Prevention · Toddler · Preschool · School‑Age · Adolescent</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-well-light text-well-dark border-r-4 border-well-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('toddler')" id="btn-toddler" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-baby w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Toddler (1–3 years)</button></li>
+                <li><button onclick="showSection('preschool')" id="btn-preschool" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-children w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Preschool (3–5 years)</button></li>
+                <li><button onclick="showSection('schoolage')" id="btn-schoolage" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-school w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> School‑Age (6–12 years)</button></li>
+                <li><button onclick="showSection('adolescent')" id="btn-adolescent" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-person-walking w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Adolescent (13–18 years)</button></li>
+                <li><button onclick="showSection('vaccines')" id="btn-vaccines" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-syringe w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Immunization Schedules (Visual)</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-well nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-well mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-well-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-baby text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-indigo-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-book-open text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Well Clients: Disease Prevention</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Toddler · Preschool · School‑Age · Adolescent | <strong>Adele Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TODDLER SECTION -->
+            <section id="toddler" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-baby text-well mr-4"></i> Toddler (1–3 years) – Disease Prevention</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💉 Immunizations</strong><br><span class="reveal-text">MMR (12–15 mo), Varicella (12–15 mo), Hep A (12–23 mo), DTaP #4 (15–18 mo), Hib #4 (12–15 mo), PCV13 #4 (12–15 mo), IPV #3 (6–18 mo), Influenza yearly.</span></div>
+                        <div><strong>🍎 Nutrition & Dental</strong><br><span class="reveal-text">3 meals + 2 snacks; limit juice; avoid choking hazards (grapes, hot dogs). First dental visit by 1 year; brush with fluoridated toothpaste.</span></div>
+                        <div><strong>🛡️ Injury Prevention (leading cause of death)</strong><br><span class="reveal-text">Poisoning – lock cabinets; falls – safety gates, window guards; drowning – pool fences, never leave alone near water; burns – hot water heater ≤120°F; car seats – rear‑facing until 2 years; childproof home.</span></div>
+                        <div><strong>📋 Anticipatory Guidance</strong><br><span class="reveal-text">Toilet training readiness (18–24 mo), discipline with time‑outs, limit tantrums, encourage parallel play, language development (2‑word sentences by 2 years).</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>⚠️ Red flags:</strong> No two‑word phrases by 24 months, loss of skills, persistent toe walking, no eye contact.</div>
+                    <button onclick="openQuiz('toddler')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- PRESCHOOL SECTION -->
+            <section id="preschool" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-children text-well mr-4"></i> Preschool (3–5 years) – Disease Prevention</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💉 Immunizations</strong><br><span class="reveal-text">DTaP #5 (4–6 y), IPV #4 (4–6 y), MMR #2 (4–6 y), Varicella #2 (4–6 y), Influenza yearly, Hep A (if not previously).</span></div>
+                        <div><strong>🍏 Nutrition & Dental</strong><br><span class="reveal-text">Continue balanced diet, limit sugar, involve child in meal prep. Supervised brushing, flossing, dental visit every 6 months.</span></div>
+                        <div><strong>🛡️ Injury Prevention</strong><br><span class="reveal-text">Teach pedestrian safety, car booster seat (until 4'9"), helmet for biking/scooter, poison prevention, water safety, gun safety (store locked).</span></div>
+                        <div><strong>📋 Anticipatory Guidance</strong><br><span class="reveal-text">Nightmares, fear of dark, prepare for school, teach body safety (private parts), encourage imaginative play, limit screen time (<1 hour/day).</span></div>
+                    </div>
+                    <button onclick="openQuiz('preschool')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SCHOOL-AGE SECTION -->
+            <section id="schoolage" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-school text-well mr-4"></i> School‑Age (6–12 years) – Disease Prevention</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💉 Immunizations</strong><br><span class="reveal-text">Tdap (11–12 y), HPV (11–12 y), Meningococcal conjugate (11–12 y), Influenza yearly, catch‑up vaccines as needed.</span></div>
+                        <div><strong>🍏 Nutrition & Dental</strong><br><span class="reveal-text">Healthy breakfast, limit sugar‑sweetened beverages, calcium for bone growth. Orthodontic assessment, continue fluoride, mouthguard for sports.</span></div>
+                        <div><strong>🛡️ Injury Prevention</strong><br><span class="reveal-text">Seatbelt always, helmet for bike/skateboard, water safety, fire safety, sports injury prevention (proper gear, hydration), bullying prevention.</span></div>
+                        <div><strong>📋 Anticipatory Guidance</strong><br><span class="reveal-text">School readiness, encourage responsibility, talk about puberty (girls: 8–13; boys: 9–14), healthy body image, limit screen time (2 hours/day).</span></div>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Scoliosis screening</strong> – Girls 10–12, boys 13–14.</div>
+                    <button onclick="openQuiz('schoolage')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- ADOLESCENT SECTION -->
+            <section id="adolescent" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-person-walking text-well mr-4"></i> Adolescent (13–18 years) – Disease Prevention</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💉 Immunizations</strong><br><span class="reveal-text">HPV series (if not completed), Meningococcal booster (16 y), Tdap booster (if not at 11–12), Influenza yearly, COVID‑19 as per schedule.</span></div>
+                        <div><strong>🍏 Nutrition & Fitness</strong><br><span class="reveal-text">Calcium 1300 mg/day, iron for menstruating girls, avoid eating disorders, regular physical activity 60 min/day.</span></div>
+                        <div><strong>🛡️ Injury Prevention</strong><br><span class="reveal-text">Motor vehicle accidents leading cause – seatbelt, no distracted driving, no alcohol/drugs; helmet for sports; firearm safety; water safety.</span></div>
+                        <div><strong>📋 Anticipatory Guidance</strong><br><span class="reveal-text">Sexual health education, STI prevention, contraception, mental health screening (depression, suicide risk), substance use prevention, HPV vaccine catch‑up.</span></div>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>👩‍⚕️ HEADSS assessment:</strong> Home, Education/Employment, Activities, Drugs, Sexuality, Suicide/Safety.</div>
+                    <button onclick="openQuiz('adolescent')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- IMMUNIZATION SCHEDULE (VISUAL) -->
+            <section id="vaccines" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-syringe text-well mr-4"></i> Immunization Schedules (Visual)</h2>
+                    <canvas id="immunizationChart" width="500" height="300" style="max-width:100%; height:auto;"></canvas>
+                    <p class="text-xs text-center text-slate-500 mt-2">Key vaccines by age (based on CDC/WHO/Philippines EPI)</p>
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full text-sm border-collapse border">
+                            <thead class="bg-well text-white"><tr><th class="p-2">Age</th><th class="p-2">Vaccines</th></tr></thead>
+                            <tbody>
+                                <tr><td class="border p-2">12–15 months</td><td class="border reveal-text">MMR #1, Varicella #1, Hib #4, PCV13 #4, Hep A</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2">15–18 months</td><td class="border reveal-text">DTaP #4, IPV #3</td></tr>
+                                <tr><td class="border p-2">4–6 years</td><td class="border reveal-text">DTaP #5, IPV #4, MMR #2, Varicella #2</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2">11–12 years</td><td class="border reveal-text">Tdap, HPV, Meningococcal conjugate</td></tr>
+                                <tr><td class="border p-2">16 years</td><td class="border reveal-text">Meningococcal booster</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('vaccines')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- FLASHCARDS & MNEMONICS -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-well pb-3"><i class="fa-solid fa-cards text-well mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: Toddler injury prevention priority?</div><div class="flash-answer hidden mt-2">Poisoning (cabinets locked), falls (gates), drowning (pool fence)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: Immunizations at 4–6 years?</div><div class="flash-answer hidden mt-2">DTaP, IPV, MMR, Varicella</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: Adolescent HEADSS assessment?</div><div class="flash-answer hidden mt-2">Home, Education, Activities, Drugs, Sexuality, Suicide/Safety</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: When is MMR #2 given?</div><div class="flash-answer hidden mt-2">4–6 years</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: HPV vaccine recommended age?</div><div class="flash-answer hidden mt-2">11–12 years (can start at 9)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-well">Q: Leading cause of death in preschoolers?</div><div class="flash-answer hidden mt-2">Accidents (drowning, burns, MV)</div></div>
+                    </div>
+                    <div class="mt-6 bg-indigo-50 p-4 rounded-xl"><strong>🧠 Mnemonic "T.P.S.A." – Injury prevention key areas:</strong><br><span class="reveal-text">T – Toddlers (poison/falls), P – Preschool (pedestrian/booster), S – School‑age (sports/bullying), A – Adolescent (MV accidents/substances).</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Well Clients Disease Prevention</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers all age groups, immunizations, injury prevention, nutrition, anticipatory guidance. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-well text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            toddler: { title: "Toddler (1–3 years) – Disease Prevention", next: "preschool", questions: [
+                { q: "Leading cause of death in toddlers is:", options: ["Congenital anomalies", "Accidents/injuries", "Infections", "Cancer"], ans: 1 },
+                { q: "Which immunization is given at 12–15 months?", options: ["Tdap", "MMR", "HPV", "Meningococcal"], ans: 1 },
+                { q: "When should the first dental visit occur?", options: ["6 months", "12 months", "24 months", "3 years"], ans: 1 },
+                { q: "A toddler's diet should include:", options: ["Whole grapes, hot dogs", "Cut up small pieces, avoid choking hazards", "Unlimited juice", "Only pureed foods"], ans: 1 },
+                { q: "Car seat for a 15‑month‑old should be:", options: ["Forward‑facing", "Rear‑facing", "Booster seat", "No car seat"], ans: 1 },
+                { q: "Toddler language milestone at 24 months is:", options: ["First word", "Two‑word sentences", "Full sentences", "Recites alphabet"], ans: 1 },
+                { q: "Discipline technique recommended for toddlers:", options: ["Physical punishment", "Time‑out (1 min per year)", "Ignoring all behavior", "Rewarding only"], ans: 1 },
+                { q: "To prevent poisoning, parents should:", options: ["Lock all medications and chemicals", "Leave within reach", "Use child‑proof caps only", "None"], ans: 0 },
+                { q: "Which vaccine is given annually to toddlers?", options: ["MMR", "Influenza", "DTaP", "IPV"], ans: 1 },
+                { q: "A 2‑year‑old who does not use two‑word phrases may have:", options: ["Normal development", "Language delay – needs evaluation", "Hearing only", "Autism"], ans: 1 }
+            ]},
+            preschool: { title: "Preschool (3–5 years)", next: "schoolage", questions: [
+                { q: "A 4‑year‑old should receive which vaccines?", options: ["DTaP, IPV, MMR, Varicella", "Tdap, HPV", "Meningococcal", "Hep B only"], ans: 0 },
+                { q: "Preschoolers should use a booster seat until:", options: ["4 feet 9 inches", "5 years", "8 years", "Weight 40 lb"], ans: 0 },
+                { q: "Common fear in preschoolers is:", options: ["Dark, monsters", "Social evaluation", "Academic failure", "Peer pressure"], ans: 0 },
+                { q: "Limit screen time for preschoolers to:", options: ["<1 hour/day", "<2 hours/day", "No limit", "3 hours/day"], ans: 0 },
+                { q: "To prevent drowning, parents should:", options: ["Fence pool with self‑locking gate", "Leave child alone in bathtub", "Rely on floaties", "None"], ans: 0 },
+                { q: "A preschool child should be taught:", options: ["Body safety (private parts)", "How to drive", "How to cook", "None"], ans: 0 },
+                { q: "Nightmares in preschoolers are:", options: ["Normal", "Always pathological", "Caused by abuse", "Need medication"], ans: 0 },
+                { q: "Which of the following is an injury risk for preschoolers?", options: ["Pedestrian accidents", "Poisoning", "Burns", "All of the above"], ans: 3 },
+                { q: "Second MMR dose is given at:", options: ["12 months", "15 months", "4–6 years", "11 years"], ans: 2 },
+                { q: "Anticipatory guidance for preschool includes:", options: ["School readiness, imaginative play", "Toilet training", "Sex education", "Driver safety"], ans: 0 }
+            ]},
+            schoolage: { title: "School‑Age (6–12 years)", next: "adolescent", questions: [
+                { q: "Which vaccines are recommended at 11–12 years?", options: ["Tdap, HPV, Meningococcal", "MMR, Varicella", "DTaP, IPV", "Hep B, Hib"], ans: 0 },
+                { q: "School‑age children should be screened for:", options: ["Scoliosis", "Hypertension", "Diabetes", "All of the above"], ans: 0 },
+                { q: "Leading cause of death in school‑age children is:", options: ["Cancer", "Motor vehicle accidents", "Suicide", "Infection"], ans: 1 },
+                { q: "For sports injury prevention, children should use:", options: ["Proper gear and hydration", "No gear", "Energy drinks", "None"], ans: 0 },
+                { q: "A school‑age child's diet should emphasize:", options: ["High sugar", "Calcium for bone growth", "Low fat", "High caffeine"], ans: 1 },
+                { q: "HPV vaccine is recommended for both boys and girls at age:", options: ["7–8 years", "11–12 years", "15–16 years", "18 years"], ans: 1 },
+                { q: "Screen time for school‑age children should be limited to:", options: ["<1 hour", "<2 hours", "<3 hours", "No limit"], ans: 1 },
+                { q: "Which of the following is a sign of bullying?", options: ["Unexplained injuries", "Avoiding school", "Changes in eating", "All of the above"], ans: 3 },
+                { q: "A 10‑year‑old girl should receive education about:", options: ["Menstruation and puberty", "Contraception", "STIs", "All of the above"], ans: 0 },
+                { q: "Meningococcal booster is given at age:", options: ["11 years", "16 years", "18 years", "21 years"], ans: 1 }
+            ]},
+            adolescent: { title: "Adolescent (13–18 years)", next: "vaccines", questions: [
+                { q: "The HEADSS assessment includes all EXCEPT:", options: ["Home", "Education", "Drugs", "Heart"], ans: 3 },
+                { q: "Leading cause of death in adolescents is:", options: ["Cancer", "Motor vehicle accidents", "Suicide", "Homicide"], ans: 1 },
+                { q: "Calcium requirement for adolescents is:", options: ["800 mg/day", "1300 mg/day", "2000 mg/day", "500 mg/day"], ans: 1 },
+                { q: "HPV vaccine series should be completed by age:", options: ["12", "15", "18", "21"], ans: 1 },
+                { q: "A 16‑year‑old should receive which booster?", options: ["Tdap", "Meningococcal", "HPV", "Influenza"], ans: 1 },
+                { q: "Mental health screening for adolescents should include:", options: ["Depression", "Suicide risk", "Anxiety", "All of the above"], ans: 3 },
+                { q: "Substance abuse prevention education should start:", options: ["In adolescence", "Before adolescence (late childhood)", "Only after use", "Never"], ans: 1 },
+                { q: "A sexually active adolescent should be counseled on:", options: ["STI prevention, contraception", "Abstinence only", "No counseling", "Pregnancy only"], ans: 0 },
+                { q: "To prevent motor vehicle accidents, adolescents should be advised to:", options: ["Use seatbelt, avoid distractions", "Drive at night only", "Use phone while driving", "Drive without license"], ans: 0 },
+                { q: "Which vaccine is important for prevention of cervical cancer?", options: ["Tdap", "HPV", "Meningococcal", "Influenza"], ans: 1 }
+            ]},
+            vaccines: { title: "Immunization Schedules (Visual)", next: "flashcards", questions: [
+                { q: "At 4–6 years, which vaccines are given?", options: ["DTaP, IPV, MMR, Varicella", "Tdap, HPV, Meningococcal", "Hib, PCV", "Hep B"], ans: 0 },
+                { q: "At 11–12 years, which vaccines are recommended?", options: ["Tdap, HPV, Meningococcal", "MMR, Varicella", "DTaP, IPV", "Hib"], ans: 0 },
+                { q: "How many doses of HPV are recommended for adolescents starting at age 11–12?", options: ["1", "2 (if started before 15)", "3", "4"], ans: 1 },
+                { q: "When is the Meningococcal booster dose given?", options: ["13 years", "16 years", "18 years", "21 years"], ans: 1 },
+                { q: "The first dose of MMR is given at:", options: ["Birth", "6 months", "12–15 months", "4 years"], ans: 2 },
+                { q: "Influenza vaccine is recommended for:", options: ["All children ≥6 months", "Only high‑risk", "Only elderly", "None"], ans: 0 },
+                { q: "Hepatitis A vaccine is typically given at:", options: ["Birth", "6 months", "12–23 months", "4 years"], ans: 2 },
+                { q: "Varicella vaccine is given at:", options: ["12–15 months and 4–6 years", "Birth", "6 months", "11 years"], ans: 0 },
+                { q: "Tdap vaccine is routinely given at:", options: ["4–6 years", "11–12 years", "16 years", "18 years"], ans: 1 },
+                { q: "Which vaccine protects against pertussis?", options: ["DTaP/Tdap", "MMR", "IPV", "Hib"], ans: 0 }
+            ]},
+            flashcards: { title: "Flashcards & Mnemonics", next: "final_quiz_sec", questions: [
+                { q: "Mnemonic for adolescent risk assessment is:", options: ["HEADSS", "APGAR", "ABCDE", "PQRST"], ans: 0 },
+                { q: "In HEADSS, the second 'S' stands for:", options: ["Sexuality", "Safety", "School", "Stress"], ans: 0 },
+                { q: "Mnemonic for injury prevention areas by age is:", options: ["T.P.S.A.", "A.A.R.M.", "V.I.P.", "C.A.R.E."], ans: 0 },
+                { q: "In T.P.S.A., 'S' stands for:", options: ["School‑age (sports/bullying)", "Safety", "Scoliosis", "Sleep"], ans: 0 },
+                { q: "What does 'P' in T.P.S.A. represent?", options: ["Preschool (pedestrian/booster)", "Poisoning", "Puberty", "Pneumonia"], ans: 0 },
+                { q: "A flashcard for 'Preschool injury prevention' includes:", options: ["Pedestrian safety, booster seat", "Poisoning, falls", "Sports gear, bullying", "MV accidents"], ans: 0 },
+                { q: "A flashcard for 'Adolescent immunization' includes:", options: ["Meningococcal booster at 16", "MMR at 4-6", "DTaP at 12-15 months", "Hib at 12-15 months"], ans: 0 },
+                { q: "Which mnemonic helps recall toddler milestones?", options: ["Two‑word sentences by 2 years", "HEADSS", "T.P.S.A.", "A.A.U.R.A.M.N."], ans: 0 },
+                { q: "Toddler injury prevention mnemonic is:", options: ["Poison, falls, drowning", "Pedestrian, booster", "Sports, bullying", "MV, substances"], ans: 0 },
+                { q: "The mnemonic for adolescent vaccine age is:", options: ["11‑12 (Tdap, HPV, MenACWY)", "4‑6 (DTaP, IPV, MMR)", "12‑15 months", "16 years"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['toddler','preschool','schoolage','adolescent','vaccines','flashcards']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,8));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most effective way to prevent drowning in toddlers is:", options: ["Constant supervision and pool fencing", "Swimming lessons at 6 months", "Life jackets only", "Avoid all water"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Well Clients Disease Prevention", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+        let chartInstance = null;
+
+        function initImmunizationChart() {
+            const ctx = document.getElementById('immunizationChart')?.getContext('2d');
+            if(ctx && !chartInstance) {
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Toddler (1-3)', 'Preschool (3-5)', 'School-Age (6-12)', 'Adolescent (13-18)'],
+                        datasets: [{
+                            label: 'Number of routine vaccine doses (approx.)',
+                            data: [8, 4, 3, 4],
+                            backgroundColor: '#1e40af',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+
+        function toggleFlash(el) { const ans = el.querySelector('.flash-answer'); if(ans) ans.classList.toggle('hidden'); }
+        function unlockFirstSection() { if(!unlockedSections.includes('toddler')) { unlockedSections.push('toddler'); updateSidebarUI(); } showSection('toddler'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-well-light','text-well-dark','border-r-4','border-well-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-well-light','text-well-dark','border-r-4','border-well-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            if(sectionId === 'vaccines') setTimeout(initImmunizationChart, 50);
+        }
+        function updateSidebarUI() {
+            const sections = ['home','toddler','preschool','schoolage','adolescent','vaccines','flashcards','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-well"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Well Clients Disease Prevention</div><button onclick="closeQuiz()" class="mt-4 bg-well text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-well-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-well-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
